@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7fd8ff">
+<title>Dyrespil · Animal Games</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap">
+<style>
+  :root { --ink: #2a1840; --font: "Baloo 2", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif; --spring: cubic-bezier(.3, 1.6, .5, 1); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #2b2f7a; }
+  body { font-family: var(--font); color: var(--ink); user-select: none; -webkit-user-select: none; }
+  button { font: inherit; color: inherit; padding: 0; cursor: pointer; }
+
+  /* two halves with a slanted seam; the clip also decides which half a tap lands on */
+  .half { position: fixed; inset: 0; overflow: hidden; color: var(--ink); text-decoration: none; display: block; }
+  .day { background: linear-gradient(#6fd0ff, #c9f1ff 62%, #fff3c4); clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%); }
+  .night { background: linear-gradient(#1b1e5c, #3d3f9c 60%, #7a5fc4); clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%); }
+  .half:focus-visible .name { outline: 6px solid #ffd23f; outline-offset: 4px; }
+  .hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; }
+  .seam { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .seam .tall { display: none; }
+
+  .spot { position: absolute; top: 0; bottom: 0; width: 48%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: max(4vh, env(safe-area-inset-bottom)); }
+  .day .spot { left: 0; } .night .spot { right: 0; }
+  .animal { width: min(92%, 58vh); aspect-ratio: 1; overflow: visible; transition: transform .2s var(--spring); }
+  .half:hover .animal { transform: scale(1.05); }
+  .name { background: #fff; border: 5px solid var(--ink); border-radius: 24px; padding: 8px 22px 5px; margin-top: 1vh; box-shadow: 0 6px 0 var(--ink); font-weight: 800; font-size: clamp(24px, 4.6vw, 46px); line-height: 1; text-align: center; }
+  .name small { display: block; font-size: .5em; font-weight: 600; margin-top: 4px; }
+  .half:active .name { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
+
+  #ask { position: fixed; z-index: 3; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); background: #fff; border: 5px solid var(--ink); border-radius: 999px; padding: 8px 26px 5px; box-shadow: 0 6px 0 var(--ink); font-weight: 800; font-size: clamp(20px, 3.6vw, 34px); line-height: 1; white-space: nowrap; }
+  #ask small { display: block; font-size: .55em; font-weight: 600; margin-top: 3px; }
+  #back { position: fixed; z-index: 3; top: max(14px, env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); width: 62px; height: 62px; border-radius: 50%; background: #fff; border: 5px solid var(--ink); box-shadow: 0 5px 0 var(--ink); display: grid; place-items: center; font-size: 28px; line-height: 1; text-decoration: none; }
+  #ask:focus-visible, #back:focus-visible, .orb:focus-visible { outline: 6px solid #ffd23f; outline-offset: 3px; }
+
+  /* sun and moon: tap them for a bit of nonsense */
+  .orb { position: fixed; z-index: 2; width: clamp(76px, 13vmin, 130px); aspect-ratio: 1; border: 0; background: none; border-radius: 50%; }
+  .orb svg { width: 100%; height: 100%; overflow: visible; display: block; }
+  #sun { left: 5%; top: 19%; } #moon { right: 5%; top: 3%; }
+  .orb .silly { opacity: 0; transition: opacity .15s; } .orb.on .silly { opacity: 1; } .orb.on .plain { opacity: 0; }
+  .orb.on svg { animation: giggle .22s linear 6; }
+  #sun .rays { transform-origin: 50px 50px; animation: spin 24s linear infinite; }
+
+  .twinkle { position: absolute; color: #ffe9b8; font-size: 22px; animation: twinkle 2.6s ease-in-out infinite; }
+  .cloud { position: absolute; font-size: clamp(34px, 6vw, 64px); animation: drift 11s ease-in-out infinite; }
+
+  .part { transform-box: view-box; }
+  .bob { animation: bob 3s ease-in-out infinite; }
+  .shellL, .shellR, .fly { transform-origin: 150px 52px; transition: transform .35s var(--spring); }
+  .fly { opacity: 0; }
+  .day:hover .shellL { transform: rotate(9deg); } .day:hover .shellR { transform: rotate(-9deg); }
+  .bat { transform-origin: 150px 120px; transform: rotate(180deg); }
+  .sway { transform-origin: 150px 4px; animation: sway 3.4s ease-in-out infinite; }
+  .wingL { transform-origin: 122px 160px; transform: scaleX(.34); transition: transform .3s var(--spring); }
+  .wingR { transform-origin: 178px 160px; transform: scaleX(.34); transition: transform .3s var(--spring); }
+  .night:hover .wingL, .night:hover .wingR { transform: scaleX(.5); }
+  .lids { opacity: 0; animation: blink 4.6s linear infinite; } .night .lids { animation-delay: -2s; }
+
+  /* chosen: off they go */
+  .go .bob, .go .sway { animation: none; }
+  .go .shellL { transform: rotate(48deg); } .go .shellR { transform: rotate(-48deg); }
+  .go .fly { opacity: 1; animation: buzz .09s linear infinite alternate; }
+  .day.go .bug { animation: up 1.5s ease-in .15s forwards; }
+  .go .bat { animation: drop 1.5s ease-in-out forwards; }
+  .go .wingL, .go .wingR { animation: flap .26s ease-in-out .35s infinite alternate; transform: scaleX(1); }
+  .day.go ~ #sun, .night.go ~ #moon { opacity: 0; } .orb { transition: opacity .2s; }
+  .go .name { animation: giggle .3s linear 2; }
+
+  @keyframes up { 20% { transform: translateY(14px) scale(1.05, .92); } 100% { transform: translate(40px, -330px) scale(1.5) rotate(14deg); } }
+  @keyframes drop { 28% { transform: translateY(46px) rotate(180deg); } 58% { transform: translateY(60px) rotate(0deg) scale(1.1); } 100% { transform: translate(-30px, -320px) scale(1.5); } }
+  @keyframes flap { to { transform: scaleX(.6) scaleY(1.15); } }
+  @keyframes buzz { from { transform: scaleX(1); } to { transform: scaleX(.8); } }
+  @keyframes bob { 50% { transform: translateY(-8px); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  @keyframes blink { 0%, 94%, 100% { opacity: 0; } 95%, 98% { opacity: 1; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes giggle { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  @keyframes twinkle { 50% { opacity: .25; transform: scale(.7); } }
+  @keyframes drift { 50% { transform: translateX(26px); } }
+
+  /* tall screens: day on top, night below */
+  @media (max-aspect-ratio: 1/1) {
+    .day { clip-path: polygon(0 0, 100% 0, 100% 48%, 0 54%); }
+    .night { clip-path: polygon(0 54%, 100% 48%, 100% 100%, 0 100%); }
+    .seam .wide { display: none; } .seam .tall { display: block; }
+    .spot { width: 100%; }
+    .day .spot { bottom: 50%; padding-bottom: 5vh; } .night .spot { top: 52%; }
+    .animal { width: min(66%, 29vh); }
+    .day .hills { bottom: 46%; height: 20%; } .night .hills { height: 18%; }
+    #sun { top: 14%; } #moon { right: auto; left: 5%; top: 67%; }
+    .cloud { left: 76% !important; top: 22% !important; }
+    .name { margin-top: 0; }
+  }
+  /* a phone held sideways */
+  @media (max-height: 480px) { #ask { font-size: 18px; padding: 5px 20px 3px; } #back { width: 50px; height: 50px; font-size: 22px; } .name { padding: 5px 16px 3px; border-width: 4px; font-size: 24px; } }
+  @media (max-width: 480px) { #back { width: 52px; height: 52px; font-size: 22px; } #ask { left: auto; right: 12px; transform: none; padding: 7px 18px 4px; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+
+<a class="half day" id="ladybug" href="https://technicallytechnicaldesign.github.io/LADYBUG_GARDEN/" aria-label="Mariehøne · Ladybug">
+  <span class="cloud" style="left:26%;top:17%" aria-hidden="true">☁️</span>
+  <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110Q250 0 520 90T1000 60V300H0Z" fill="#9be07a"/><path d="M0 190Q300 90 620 170T1000 150V300H0Z" fill="#5fc765"/></svg>
+  <span class="spot">
+    <svg class="animal" viewBox="0 0 300 300" aria-hidden="true">
+      <g stroke="#2a1840" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M150 262V330" fill="none" stroke="#2f9e57" stroke-width="13"/>
+        <g fill="#fff"><ellipse cx="62" cy="258" rx="44" ry="20"/><ellipse cx="238" cy="258" rx="44" ry="20"/><ellipse cx="92" cy="278" rx="44" ry="20" transform="rotate(-18 92 278)"/><ellipse cx="208" cy="278" rx="44" ry="20" transform="rotate(18 208 278)"/><ellipse cx="150" cy="284" rx="34" ry="22"/></g>
+        <ellipse cx="150" cy="256" rx="66" ry="22" fill="#ffd84a"/>
+        <g class="part bug"><g class="part bob">
+          <path d="M112 226V246M188 226V246" fill="none" stroke-width="13"/>
+          <circle cx="150" cy="138" r="84" fill="#5b3a72"/>
+          <g class="part fly" fill="#e8fbff" fill-opacity=".85"><path d="M146 60C60 10-20 60 6 118C30 160 110 130 146 90Z"/><path d="M154 60C240 10 320 60 294 118C270 160 190 130 154 90Z"/></g>
+          <g class="part shellL"><path d="M150 46C88 46 54 92 56 142C58 192 96 222 150 224Z" fill="#ff4f5e"/><g fill="#2a1840" stroke="none"><circle cx="112" cy="92" r="16"/><circle cx="82" cy="142" r="14"/></g><path d="M78 104Q88 78 108 66" fill="none" stroke="#fff" stroke-width="7" opacity=".55"/></g>
+          <g class="part shellR"><path d="M150 46C212 46 246 92 244 142C242 192 204 222 150 224Z" fill="#ff4f5e"/><g fill="#2a1840" stroke="none"><circle cx="188" cy="92" r="16"/><circle cx="218" cy="142" r="14"/></g></g>
+          <path d="M106 152Q82 120 60 128M194 152Q218 120 240 128" fill="none"/><circle cx="58" cy="129" r="8" fill="#ffd84a"/><circle cx="242" cy="129" r="8" fill="#ffd84a"/>
+          <ellipse cx="150" cy="184" rx="66" ry="52" fill="#4a2f68"/>
+          <circle cx="124" cy="172" r="21" fill="#fff"/><circle cx="176" cy="172" r="21" fill="#fff"/>
+          <g class="pupils" stroke="none"><circle cx="126" cy="174" r="11" fill="#2a1840"/><circle cx="174" cy="174" r="11" fill="#2a1840"/><circle cx="122" cy="169" r="4" fill="#fff"/><circle cx="170" cy="169" r="4" fill="#fff"/></g>
+          <g class="lids" fill="#4a2f68"><circle cx="124" cy="172" r="21"/><circle cx="176" cy="172" r="21"/></g>
+          <g fill="#ff7eb6" stroke="none"><ellipse cx="102" cy="201" rx="11" ry="7"/><ellipse cx="198" cy="201" rx="11" ry="7"/></g>
+          <path d="M132 204Q150 224 168 204Z" fill="#ff7e9d" stroke-width="5"/>
+        </g></g>
+      </g>
+    </svg>
+    <span class="name">Mariehøne<small>Ladybug</small></span>
+  </span>
+</a>
+
+<a class="half night" id="bat" href="https://technicallytechnicaldesign.github.io/bat-night/" aria-label="Flagermus · Bat">
+  <span aria-hidden="true"><i class="twinkle" style="left:62%;top:22%">✦</i><i class="twinkle" style="left:90%;top:52%;animation-delay:-1s">✦</i><i class="twinkle" style="left:57%;top:60%;animation-delay:-1.7s">✦</i><i class="twinkle" style="left:76%;top:13%;animation-delay:-.6s">✦</i><i class="twinkle" style="left:16%;top:66%;animation-delay:-2.1s">✦</i></span>
+  <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80Q280 0 560 90T1000 50V300H0Z" fill="#3a3585"/><path d="M0 170Q320 90 640 180T1000 140V300H0Z" fill="#28245f"/></svg>
+  <span class="spot">
+    <svg class="animal" viewBox="0 0 300 300" aria-hidden="true">
+      <g stroke="#2a1840" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M22 12Q90-8 150 4T330-8T1100-30" fill="none" stroke-width="26"/><path d="M22 12Q90-8 150 4T330-8T1100-30" fill="none" stroke="#8a5a3c" stroke-width="14"/>
+        <path d="M56 6Q50 34 34 40Q32 18 56 6ZM248 0Q262 26 280 28Q276 6 248 0Z" fill="#5fc78a"/>
+        <g class="part sway"><g class="part bat">
+          <path d="M132 210V236M168 210V236" fill="none" stroke-width="12"/><path d="M132 234H120M168 234H180" fill="none" stroke-width="8"/>
+          <g class="part wingL"><path d="M122 142C90 96 40 78-22 92C-8 116-8 140-14 166C10 150 30 158 40 182C60 164 82 172 92 200Q112 204 124 200Z" fill="#ff8ac4"/><path d="M118 146Q60 118 -18 96M116 150Q70 150 42 178" fill="none" stroke-width="4"/></g>
+          <g class="part wingR"><path d="M178 142C210 96 260 78 322 92C308 116 308 140 314 166C290 150 270 158 260 182C240 164 218 172 208 200Q188 204 176 200Z" fill="#ff8ac4"/><path d="M182 146Q240 118 318 96M184 150Q230 150 258 178" fill="none" stroke-width="4"/></g>
+          <ellipse cx="150" cy="172" rx="42" ry="50" fill="#a583ec"/><ellipse cx="150" cy="184" rx="25" ry="31" fill="#e0d0ff" stroke="none"/>
+          <path d="M106 82C78 48 74 10 92-4C122 6 140 34 140 56Z" fill="#a583ec"/><path d="M194 82C222 48 226 10 208-4C178 6 160 34 160 56Z" fill="#a583ec"/>
+          <path d="M108 62C96 42 92 22 97 14C113 22 122 38 124 52Z" fill="#ffb3d9" stroke="none"/><path d="M192 62C204 42 208 22 203 14C187 22 178 38 176 52Z" fill="#ffb3d9" stroke="none"/>
+          <ellipse cx="150" cy="96" rx="62" ry="54" fill="#a583ec"/>
+          <circle cx="124" cy="88" r="21" fill="#fff"/><circle cx="176" cy="88" r="21" fill="#fff"/>
+          <g class="pupils" data-flip="1" stroke="none"><circle cx="126" cy="90" r="12" fill="#2a1840"/><circle cx="174" cy="90" r="12" fill="#2a1840"/><circle cx="130" cy="95" r="4" fill="#fff"/><circle cx="178" cy="95" r="4" fill="#fff"/></g>
+          <g class="lids" fill="#a583ec"><circle cx="124" cy="88" r="21"/><circle cx="176" cy="88" r="21"/></g>
+          <ellipse cx="150" cy="109" rx="9" ry="6" fill="#ff7eb6" stroke-width="4"/>
+          <g fill="#ff7eb6" stroke="none"><ellipse cx="102" cy="117" rx="11" ry="7"/><ellipse cx="198" cy="117" rx="11" ry="7"/></g>
+          <path d="M126 122Q150 144 174 122Z" fill="#8c2450" stroke-width="5"/><path d="M137 126L142 137L147 128Z" fill="#fff" stroke="none"/><path d="M153 128L158 137L163 126Z" fill="#fff" stroke="none"/>
+        </g></g>
+      </g>
+    </svg>
+    <span class="name">Flagermus<small>Bat</small></span>
+  </span>
+</a>
+
+<svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round">
+  <g class="wide"><path d="M54 0L46 100" stroke="#2a1840" stroke-width="16" vector-effect="non-scaling-stroke"/><path d="M54 0L46 100" stroke="#fff" stroke-width="7" vector-effect="non-scaling-stroke"/></g>
+  <g class="tall"><path d="M0 54L100 48" stroke="#2a1840" stroke-width="16" vector-effect="non-scaling-stroke"/><path d="M0 54L100 48" stroke="#fff" stroke-width="7" vector-effect="non-scaling-stroke"/></g>
+</g></svg>
+
+<button class="orb" id="sun" type="button" aria-label="Solen · The sun"><svg viewBox="0 0 100 100"><g stroke="#2a1840" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path class="rays" d="M50 2V14M50 86V98M2 50H14M86 50H98M16 16L25 25M75 75L84 84M84 16L75 25M25 75L16 84" stroke="#ffb020" stroke-width="7"/>
+  <circle cx="50" cy="50" r="31" fill="#ffd84a"/>
+  <g class="plain"><circle cx="40" cy="46" r="4" fill="#2a1840" stroke="none"/><circle cx="60" cy="46" r="4" fill="#2a1840" stroke="none"/><path d="M39 58Q50 68 61 58" fill="none"/></g>
+  <g class="silly"><path d="M24 40H76L72 53H54L50 45L46 53H28Z" fill="#2a1840"/><path d="M36 60Q50 78 64 60Z" fill="#ff5f7e"/><path d="M48 68V79Q53 83 57 77V66Z" fill="#ff9db4" stroke-width="3"/></g>
+</g></svg></button>
+<button class="orb" id="moon" type="button" aria-label="Månen · The moon"><svg viewBox="0 0 100 100"><g stroke="#2a1840" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="50" cy="50" r="38" fill="#ffe9b8"/><g fill="#efcf8d" stroke="none"><circle cx="28" cy="34" r="6"/><circle cx="72" cy="28" r="4"/><circle cx="70" cy="74" r="6"/></g>
+  <g class="plain"><path d="M32 48Q38 54 44 48M56 48Q62 54 68 48" fill="none"/><circle cx="50" cy="63" r="4" fill="#2a1840" stroke="none"/></g>
+  <g class="silly"><circle cx="37" cy="46" r="9" fill="#fff"/><circle cx="63" cy="46" r="9" fill="#fff"/><circle cx="39" cy="48" r="4" fill="#2a1840" stroke="none"/><circle cx="61" cy="48" r="4" fill="#2a1840" stroke="none"/><ellipse cx="50" cy="69" rx="8" ry="10" fill="#8c2450"/></g>
+</g></svg></button>
+
+<a id="back" href="https://technicallytechnicaldesign.github.io/the-rest/kiddo/" aria-label="Kiddo Portal">🌈</a>
+<button id="ask" type="button">Hvem vil du være?<small>Who do you want to be? 🔊</small></button>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  // ---------- voice: Danish, then English, skipping Danish if the device has no Danish voice ----------
+  const synth = window.speechSynthesis;
+  synth?.getVoices();
+  function say(da, en, done) {
+    if (!synth) return done?.();
+    synth.cancel();
+    const voices = synth.getVoices(), find = (l) => voices.find((v) => v.lang.toLowerCase().startsWith(l));
+    const lines = [[da, "da-DK", find("da")], [en, "en-GB", find("en")]].filter(([t, , v]) => t && (v || !voices.length));
+    if (!lines.length) return done?.();
+    lines.forEach(([text, lang, v], i) => {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang; if (v) u.voice = v; u.rate = 0.9; u.pitch = 1.25;
+      if (i === lines.length - 1) u.onend = u.onerror = () => done?.();
+      synth.speak(u);
+    });
+  }
+
+  // ---------- small made-up sounds ----------
+  let ac;
+  function tone(from, to, len, type = "sine", wait = 0) {
+    try {
+      ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+      const t = ac.currentTime + wait, o = ac.createOscillator(), g = ac.createGain();
+      o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + len + 0.02);
+    } catch (e) { /* no sound is fine */ }
+  }
+
+  // ---------- pick an animal ----------
+  let leaving = false;
+  function choose(half, da, en, sound) {
+    half.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      if (leaving) return;
+      leaving = true;
+      half.classList.add("go"); sound();
+      // leave once the take-off is done and the name is said, but never keep her waiting
+      let flown = false, said = false, left = false;
+      const leave = () => { if (!left && leaving) { left = true; location.href = half.href; } };
+      setTimeout(() => { flown = true; if (said) leave(); }, 1500);
+      setTimeout(leave, 2600);
+      say(da, en, () => { said = true; if (flown) leave(); });
+    });
+  }
+  choose($("ladybug"), "Mariehøne!", "Ladybug!", () => { tone(180, 420, 1.3, "triangle", 0.15); tone(500, 900, 0.15); });
+  choose($("bat"), "Flagermus!", "Bat!", () => { tone(700, 220, 0.4); [0.6, 0.78, 0.96].forEach((w) => tone(1500, 2600, 0.09, "sine", w)); });
+  // coming back with the browser's back button must not leave an empty daisy
+  addEventListener("pageshow", () => { leaving = false; document.querySelectorAll(".go").forEach((h) => h.classList.remove("go")); });
+
+  $("ask").addEventListener("click", () => say("Hvem vil du være? En mariehøne, eller en flagermus?", "Who do you want to be? A ladybug, or a bat?"));
+
+  function orb(id, sound) {
+    let timer;
+    $(id).addEventListener("click", () => { const o = $(id); o.classList.remove("on"); void o.offsetWidth; o.classList.add("on"); sound(); clearTimeout(timer); timer = setTimeout(() => o.classList.remove("on"), 1800); });
+  }
+  orb("sun", () => [0, 0.13, 0.26, 0.39].forEach((w, i) => tone(520 + i * 70, 760 + i * 70, 0.1, "triangle", w)));
+  orb("moon", () => { tone(300, 640, 0.35); tone(640, 260, 0.45, "sine", 0.36); });
+
+  // ---------- eyes follow the finger ----------
+  addEventListener("pointermove", (e) => {
+    document.querySelectorAll(".pupils").forEach((p) => {
+      const r = p.getBoundingClientRect(), dx = e.clientX - r.x - r.width / 2, dy = e.clientY - r.y - r.height / 2;
+      const d = Math.hypot(dx, dy) || 1, k = (Math.min(7, d / 20) / d) * (p.dataset.flip ? -1 : 1); // the bat hangs upside down
+      p.setAttribute("transform", `translate(${dx * k} ${dy * k})`);
+    });
+  });
+</script>
+</body>
+</html>

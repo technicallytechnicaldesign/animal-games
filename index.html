@@ -14,20 +14,19 @@
   body { font-family: var(--font); color: var(--ink); user-select: none; -webkit-user-select: none; }
   button { font: inherit; color: inherit; padding: 0; cursor: pointer; }
 
-  /* two halves with a slanted seam; the clip also decides which half a tap lands on */
-  .half { position: fixed; inset: 0; overflow: hidden; color: var(--ink); text-decoration: none; display: block; }
-  .day { background: linear-gradient(#6fd0ff, #c9f1ff 62%, #fff3c4); clip-path: polygon(0 0, 54% 0, 46% 100%, 0 100%); }
-  .night { background: linear-gradient(#1b1e5c, #3d3f9c 60%, #7a5fc4); clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%); }
+  /* one strip of scenery per animal: side by side on wide screens, stacked on tall ones, and it scrolls when there are many */
+  #all { display: flex; height: 100%; overflow: auto hidden; --cut: 44px; }
+  .band { position: relative; flex: 1 0 31%; clip-path: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); margin-left: calc(9px - var(--cut)); }
+  .band:first-child { clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%); margin-left: 0; } .band:last-child { clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%); }
+  .half { position: absolute; inset: 0; overflow: hidden; color: var(--ink); text-decoration: none; display: block; }
+  .day { background: linear-gradient(#6fd0ff, #c9f1ff 62%, #fff3c4); } .gold { background: linear-gradient(#ff9d6b, #ffd08a 55%, #ffe9b0); } .night { background: linear-gradient(#1b1e5c, #3d3f9c 60%, #7a5fc4); }
   .half:focus-visible .name { outline: 6px solid #ffd23f; outline-offset: 4px; }
   .hills { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; }
-  .seam { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .seam .tall { display: none; }
 
-  .spot { position: absolute; top: 0; bottom: 0; width: 48%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: max(4vh, env(safe-area-inset-bottom)); }
-  .day .spot { left: 0; } .night .spot { right: 0; }
-  .animal { width: min(92%, 58vh); aspect-ratio: 1; overflow: visible; transition: transform .2s var(--spring); }
+  .spot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 var(--cut) max(4vh, env(safe-area-inset-bottom)); }
+  .animal { width: min(88%, 56vh); aspect-ratio: 1; overflow: visible; transition: transform .2s var(--spring); }
   .half:hover .animal { transform: scale(1.05); }
-  .name { background: #fff; border: 5px solid var(--ink); border-radius: 24px; padding: 8px 22px 5px; margin-top: 1vh; box-shadow: 0 6px 0 var(--ink); font-weight: 800; font-size: clamp(24px, 4.6vw, 46px); line-height: 1; text-align: center; }
+  .name { position: relative; z-index: 1; background: #fff; border: 5px solid var(--ink); border-radius: 24px; padding: 8px 22px 5px; margin-top: 1vh; box-shadow: 0 6px 0 var(--ink); font-weight: 800; font-size: clamp(22px, 3.4vw, 42px); line-height: 1; text-align: center; }
   .name small { display: block; font-size: .5em; font-weight: 600; margin-top: 4px; }
   .half:active .name { transform: translateY(5px); box-shadow: 0 1px 0 var(--ink); }
 
@@ -37,9 +36,9 @@
   #ask:focus-visible, #back:focus-visible, .orb:focus-visible { outline: 6px solid #ffd23f; outline-offset: 3px; }
 
   /* sun and moon: tap them for a bit of nonsense */
-  .orb { position: fixed; z-index: 2; width: clamp(76px, 13vmin, 130px); aspect-ratio: 1; border: 0; background: none; border-radius: 50%; }
+  .orb { position: absolute; z-index: 2; width: clamp(76px, 13vmin, 130px); aspect-ratio: 1; border: 0; background: none; border-radius: 50%; }
   .orb svg { width: 100%; height: 100%; overflow: visible; display: block; }
-  #sun { left: 5%; top: 19%; } #moon { right: 5%; top: 3%; }
+  #sun { left: 8%; top: 21%; } #moon { right: 6%; top: 4%; }
   .orb .silly { opacity: 0; transition: opacity .15s; } .orb.on .silly { opacity: 1; } .orb.on .plain { opacity: 0; }
   .orb.on svg { animation: giggle .22s linear 6; }
   #sun .rays { transform-origin: 50px 50px; animation: spin 24s linear infinite; }
@@ -66,9 +65,15 @@
   .day.go .bug { animation: up 1.5s ease-in .15s forwards; }
   .go .bat { animation: drop 1.5s ease-in-out forwards; }
   .go .wingL, .go .wingR { animation: flap .26s ease-in-out .35s infinite alternate; transform: scaleX(1); }
-  .day.go ~ #sun, .night.go ~ #moon { opacity: 0; } .orb { transition: opacity .2s; }
+  .go ~ .orb { opacity: 0; } .orb { transition: opacity .2s; }
   .go .name { animation: giggle .3s linear 2; }
 
+  .leo { transform-origin: 150px 200px; } .tail { transform-origin: 226px 196px; animation: sway 2.6s ease-in-out infinite; } .gold:hover .steak { transform: translateY(-14px); } .steak { transition: transform .2s var(--spring); }
+  .legA, .legB { transform-origin: 268px 176px; }
+  .go .leo { animation: leap 1.35s ease-in .3s forwards; } .go .steak { animation: runoff 1.1s ease-in .05s forwards; } .go .legA { animation: trot .12s linear infinite alternate; } .go .legB { animation: trot .12s linear -.12s infinite alternate; }
+  @keyframes leap { 25% { transform: translate(-12px, 14px) scale(1.06, .9); } 60% { transform: translate(90px, -120px) rotate(-14deg); } 100% { transform: translate(460px, -20px) rotate(16deg); } }
+  @keyframes runoff { 20% { transform: translateY(-34px); } 38% { transform: translateY(0); } 100% { transform: translateX(420px); } }
+  @keyframes trot { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
   @keyframes up { 20% { transform: translateY(14px) scale(1.05, .92); } 100% { transform: translate(40px, -330px) scale(1.5) rotate(14deg); } }
   @keyframes drop { 28% { transform: translateY(46px) rotate(180deg); } 58% { transform: translateY(60px) rotate(0deg) scale(1.1); } 100% { transform: translate(-30px, -320px) scale(1.5); } }
   @keyframes flap { to { transform: scaleX(.6) scaleY(1.15); } }
@@ -81,28 +86,27 @@
   @keyframes twinkle { 50% { opacity: .25; transform: scale(.7); } }
   @keyframes drift { 50% { transform: translateX(26px); } }
 
-  /* tall screens: day on top, night below */
+  /* tall screens: morning on top, night at the bottom */
   @media (max-aspect-ratio: 1/1) {
-    .day { clip-path: polygon(0 0, 100% 0, 100% 48%, 0 54%); }
-    .night { clip-path: polygon(0 54%, 100% 48%, 100% 100%, 0 100%); }
-    .seam .wide { display: none; } .seam .tall { display: block; }
-    .spot { width: 100%; }
-    .day .spot { bottom: 50%; padding-bottom: 5vh; } .night .spot { top: 52%; }
-    .animal { width: min(66%, 29vh); }
-    .day .hills { bottom: 46%; height: 20%; } .night .hills { height: 18%; }
-    #sun { top: 14%; } #moon { right: auto; left: 5%; top: 67%; }
-    .cloud { left: 76% !important; top: 22% !important; }
-    .name { margin-top: 0; }
+    #all { flex-direction: column; overflow: hidden auto; --cut: 30px; }
+    .band { flex: 1 0 29%; margin: calc(9px - var(--cut)) 0 0; clip-path: polygon(0 var(--cut), 100% 0, 100% calc(100% - var(--cut)), 0 100%); }
+    .band:first-child { margin: 0; flex-basis: calc(29% + 60px); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%); } .band:last-child { clip-path: polygon(0 var(--cut), 100% 0, 100% 100%, 0 100%); }
+    .spot { flex-direction: row; justify-content: space-evenly; align-items: center; padding: 34px 10px 30px; } .band:first-child .spot { padding-top: 84px; } .band:nth-child(even) .spot { flex-direction: row-reverse; }
+    .animal { width: min(50%, 25vh); flex: none; } .name { margin: 0; font-size: clamp(22px, 6.4vw, 46px); padding: 8px 16px 5px; }
+    #sun { left: auto; right: 6%; top: 84px; } #moon { right: 5%; top: 14%; } .orb { width: clamp(58px, 11vmin, 110px); }
+    .cloud { left: 47% !important; top: 26% !important; }
   }
   /* a phone held sideways */
   @media (max-height: 480px) { #ask { font-size: 18px; padding: 5px 20px 3px; } #back { width: 50px; height: 50px; font-size: 22px; } .name { padding: 5px 16px 3px; border-width: 4px; font-size: 24px; } }
   @media (max-width: 480px) { #back { width: 52px; height: 52px; font-size: 22px; } #ask { left: auto; right: 12px; transform: none; padding: 7px 18px 4px; } }
+  @media (max-width: 380px) and (max-aspect-ratio: 1/1) { .orb { width: 44px; } #sun { top: 78px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<a class="half day" id="ladybug" href="https://technicallytechnicaldesign.github.io/LADYBUG_GARDEN/" aria-label="Mariehøne · Ladybug">
+<main id="all">
+<div class="band"><a class="half day" id="ladybug" href="https://technicallytechnicaldesign.github.io/LADYBUG_GARDEN/" aria-label="Mariehøne · Ladybug">
   <span class="cloud" style="left:26%;top:17%" aria-hidden="true">☁️</span>
   <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 110Q250 0 520 90T1000 60V300H0Z" fill="#9be07a"/><path d="M0 190Q300 90 620 170T1000 150V300H0Z" fill="#5fc765"/></svg>
   <span class="spot">
@@ -130,8 +134,44 @@
     <span class="name">Mariehøne<small>Ladybug</small></span>
   </span>
 </a>
+<button class="orb" id="sun" type="button" aria-label="Solen · The sun"><svg viewBox="0 0 100 100"><g stroke="#2a1840" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+  <path class="rays" d="M50 2V14M50 86V98M2 50H14M86 50H98M16 16L25 25M75 75L84 84M84 16L75 25M25 75L16 84" stroke="#ffb020" stroke-width="7"/>
+  <circle cx="50" cy="50" r="31" fill="#ffd84a"/>
+  <g class="plain"><circle cx="40" cy="46" r="4" fill="#2a1840" stroke="none"/><circle cx="60" cy="46" r="4" fill="#2a1840" stroke="none"/><path d="M39 58Q50 68 61 58" fill="none"/></g>
+  <g class="silly"><path d="M24 40H76L72 53H54L50 45L46 53H28Z" fill="#2a1840"/><path d="M36 60Q50 78 64 60Z" fill="#ff5f7e"/><path d="M48 68V79Q53 83 57 77V66Z" fill="#ff9db4" stroke-width="3"/></g>
+</g></svg></button>
+</div>
 
-<a class="half night" id="bat" href="https://technicallytechnicaldesign.github.io/bat-night/" aria-label="Flagermus · Bat">
+<div class="band"><a class="half gold" id="leopard" href="https://technicallytechnicaldesign.github.io/leopard-day/" aria-label="Leopard">
+  <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100Q300 20 560 100T1000 70V300H0Z" fill="#f2b95a"/><path d="M0 190Q300 110 640 180T1000 160V300H0Z" fill="#dd9a3e"/></svg>
+  <span class="spot">
+    <svg class="animal" viewBox="0 0 300 300" aria-hidden="true">
+      <g stroke="#2a1840" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+        <g class="part leo"><g class="part bob">
+          <path class="part tail" d="M222 192C262 210 250 262 272 282" fill="none" stroke-width="24"/><g class="part tail" fill="none"><path d="M222 192C262 210 250 262 272 282" stroke="#ffbb55" stroke-width="13"/><path d="M262 268L272 282" stroke="#fff" stroke-width="13"/></g>
+          <ellipse cx="164" cy="172" rx="82" ry="46" fill="#ffbb55"/><g transform="translate(222 162) rotate(20)"><circle r="6.8" fill="#d98a35"/><path d="M-11 -2.2A11 11 0 0 1 5.5 -9.3M11 1.1A11 11 0 0 1 -6.6 8.8" fill="none" stroke="#4a2818" stroke-width="5.7"/></g><g transform="translate(200 146) rotate(120)"><circle r="5.6" fill="#d98a35"/><path d="M-9 -1.8A9 9 0 0 1 4.5 -7.6M9 0.9A9 9 0 0 1 -5.4 7.2" fill="none" stroke="#4a2818" stroke-width="4.7"/></g><g transform="translate(232 186) rotate(200)"><circle r="5.0" fill="#d98a35"/><path d="M-8 -1.6A8 8 0 0 1 4.0 -6.8M8 0.8A8 8 0 0 1 -4.8 6.4" fill="none" stroke="#4a2818" stroke-width="4.2"/></g>
+        </g></g>
+        <path d="M-900 206Q-300 190 0 206T300 204T1200 190" fill="none" stroke-width="34"/><path d="M-900 206Q-300 190 0 206T300 204T1200 190" fill="none" stroke="#9a6540" stroke-width="22"/>
+        <g class="part leo"><g class="part bob">
+          <path d="M82 184C76 220 80 250 100 254C122 254 124 222 122 186ZM178 186C176 222 178 254 200 254C220 250 224 220 218 184Z" fill="#ffbb55"/><path d="M96 246V252M106 246V252M194 246V252M204 246V252" fill="none" stroke-width="4"/>
+          <circle cx="92" cy="54" r="23" fill="#2a1840"/><circle cx="208" cy="54" r="23" fill="#2a1840"/><circle cx="95" cy="58" r="11" fill="#ffb3a0" stroke="none"/><circle cx="205" cy="58" r="11" fill="#ffb3a0" stroke="none"/>
+          <ellipse cx="150" cy="116" rx="78" ry="70" fill="#ffbb55"/><g fill="#4a2818" stroke="none"><circle cx="150" cy="58" r="6"/><circle cx="128" cy="64" r="5"/><circle cx="172" cy="64" r="5"/><circle cx="139" cy="76" r="4"/><circle cx="161" cy="76" r="4"/><circle cx="92" cy="98" r="5"/><circle cx="208" cy="98" r="5"/><circle cx="88" cy="118" r="4"/><circle cx="212" cy="118" r="4"/><circle cx="104" cy="200" r="5"/><circle cx="96" cy="222" r="5"/><circle cx="110" cy="236" r="4"/><circle cx="196" cy="200" r="5"/><circle cx="204" cy="222" r="5"/><circle cx="190" cy="236" r="4"/></g>
+          <ellipse cx="128" cy="146" rx="29" ry="24" fill="#fff" stroke="none"/><ellipse cx="172" cy="146" rx="29" ry="24" fill="#fff" stroke="none"/>
+          <circle cx="120" cy="106" r="21" fill="#fff"/><circle cx="180" cy="106" r="21" fill="#fff"/>
+          <g class="pupils" stroke="none"><circle cx="122" cy="108" r="12" fill="#2a1840"/><circle cx="178" cy="108" r="12" fill="#2a1840"/><circle cx="118" cy="103" r="4" fill="#fff"/><circle cx="174" cy="103" r="4" fill="#fff"/></g>
+          <g class="lids" fill="#ffbb55"><circle cx="120" cy="106" r="21"/><circle cx="180" cy="106" r="21"/></g>
+          <path d="M138 130H162L150 142Z" fill="#ff7e9d" stroke-width="4"/><path d="M150 142V150Q138 164 124 154M150 150Q162 164 176 154" fill="none" stroke-width="5"/><path d="M142 158Q150 180 160 158Z" fill="#ff7e9d" stroke-width="4"/>
+          <path d="M100 144L58 136M100 152L58 156M200 144L242 136M200 152L242 156" fill="none" stroke-width="3"/>
+        </g></g>
+        <g class="part steak"><path class="part legA" d="M258 172V192H264" fill="none"/><path class="part legB" d="M278 172V192H284" fill="none"/>
+          <path d="M268 116C292 112 304 130 300 150C296 172 276 178 260 172C240 166 236 148 244 134C250 124 256 118 268 116Z" fill="#ffefd8"/><path d="M269 125C285 122 293 134 290 149C287 164 274 169 262 164C248 158 246 146 252 137C257 130 261 127 269 125Z" fill="#ff5a5f" stroke="none"/><path d="M260 140H280M270 140V156" stroke="#fff" fill="none"/></g>
+      </g>
+    </svg>
+    <span class="name">Leopard<small>Leopard</small></span>
+  </span>
+</a></div>
+
+<div class="band"><a class="half night" id="bat" href="https://technicallytechnicaldesign.github.io/bat-night/" aria-label="Flagermus · Bat">
   <span aria-hidden="true"><i class="twinkle" style="left:62%;top:22%">✦</i><i class="twinkle" style="left:90%;top:52%;animation-delay:-1s">✦</i><i class="twinkle" style="left:57%;top:60%;animation-delay:-1.7s">✦</i><i class="twinkle" style="left:76%;top:13%;animation-delay:-.6s">✦</i><i class="twinkle" style="left:16%;top:66%;animation-delay:-2.1s">✦</i></span>
   <svg class="hills" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80Q280 0 560 90T1000 50V300H0Z" fill="#3a3585"/><path d="M0 170Q320 90 640 180T1000 140V300H0Z" fill="#28245f"/></svg>
   <span class="spot">
@@ -159,23 +199,14 @@
     <span class="name">Flagermus<small>Bat</small></span>
   </span>
 </a>
-
-<svg class="seam" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke-linecap="round">
-  <g class="wide"><path d="M54 0L46 100" stroke="#2a1840" stroke-width="16" vector-effect="non-scaling-stroke"/><path d="M54 0L46 100" stroke="#fff" stroke-width="7" vector-effect="non-scaling-stroke"/></g>
-  <g class="tall"><path d="M0 54L100 48" stroke="#2a1840" stroke-width="16" vector-effect="non-scaling-stroke"/><path d="M0 54L100 48" stroke="#fff" stroke-width="7" vector-effect="non-scaling-stroke"/></g>
-</g></svg>
-
-<button class="orb" id="sun" type="button" aria-label="Solen · The sun"><svg viewBox="0 0 100 100"><g stroke="#2a1840" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-  <path class="rays" d="M50 2V14M50 86V98M2 50H14M86 50H98M16 16L25 25M75 75L84 84M84 16L75 25M25 75L16 84" stroke="#ffb020" stroke-width="7"/>
-  <circle cx="50" cy="50" r="31" fill="#ffd84a"/>
-  <g class="plain"><circle cx="40" cy="46" r="4" fill="#2a1840" stroke="none"/><circle cx="60" cy="46" r="4" fill="#2a1840" stroke="none"/><path d="M39 58Q50 68 61 58" fill="none"/></g>
-  <g class="silly"><path d="M24 40H76L72 53H54L50 45L46 53H28Z" fill="#2a1840"/><path d="M36 60Q50 78 64 60Z" fill="#ff5f7e"/><path d="M48 68V79Q53 83 57 77V66Z" fill="#ff9db4" stroke-width="3"/></g>
-</g></svg></button>
 <button class="orb" id="moon" type="button" aria-label="Månen · The moon"><svg viewBox="0 0 100 100"><g stroke="#2a1840" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
   <circle cx="50" cy="50" r="38" fill="#ffe9b8"/><g fill="#efcf8d" stroke="none"><circle cx="28" cy="34" r="6"/><circle cx="72" cy="28" r="4"/><circle cx="70" cy="74" r="6"/></g>
   <g class="plain"><path d="M32 48Q38 54 44 48M56 48Q62 54 68 48" fill="none"/><circle cx="50" cy="63" r="4" fill="#2a1840" stroke="none"/></g>
   <g class="silly"><circle cx="37" cy="46" r="9" fill="#fff"/><circle cx="63" cy="46" r="9" fill="#fff"/><circle cx="39" cy="48" r="4" fill="#2a1840" stroke="none"/><circle cx="61" cy="48" r="4" fill="#2a1840" stroke="none"/><ellipse cx="50" cy="69" rx="8" ry="10" fill="#8c2450"/></g>
 </g></svg></button>
+</div>
+</main>
+
 
 <a id="back" href="https://technicallytechnicaldesign.github.io/the-rest/kiddo/" aria-label="Kiddo Portal">🌈</a>
 <button id="ask" type="button">Hvem vil du være?<small>Who do you want to be? 🔊</small></button>
@@ -231,10 +262,11 @@
   }
   choose($("ladybug"), "Mariehøne!", "Ladybug!", () => { tone(180, 420, 1.3, "triangle", 0.15); tone(500, 900, 0.15); });
   choose($("bat"), "Flagermus!", "Bat!", () => { tone(700, 220, 0.4); [0.6, 0.78, 0.96].forEach((w) => tone(1500, 2600, 0.09, "sine", w)); });
+  choose($("leopard"), "Leopard!", "", () => { tone(520, 900, 0.18); [0.3, 0.42, 0.54, 0.66].forEach((w) => tone(700, 500, 0.05, "square", w)); for (let i = 0; i < 4; i++) tone(i % 2 ? 78 : 96, 70, 0.17, "sawtooth", 0.75 + i * 0.19); });
   // coming back with the browser's back button must not leave an empty daisy
   addEventListener("pageshow", () => { leaving = false; document.querySelectorAll(".go").forEach((h) => h.classList.remove("go")); });
 
-  $("ask").addEventListener("click", () => say("Hvem vil du være? En mariehøne, eller en flagermus?", "Who do you want to be? A ladybug, or a bat?"));
+  $("ask").addEventListener("click", () => say("Hvem vil du være? En mariehøne, en leopard eller en flagermus?", "Who do you want to be? A ladybug, a leopard or a bat?"));
 
   function orb(id, sound) {
     let timer;
